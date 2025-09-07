@@ -1,15 +1,19 @@
 import { useEffect, useRef, useState } from "react"
-import { Home, Menu } from "lucide-react"
+import { Menu } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Drawer, DrawerContent, DrawerTrigger } from "@/components/ui/drawer"
 import { DESKTOP_BREAKPOINT } from "@/lib/constants"
+import { Link } from "@tanstack/react-router"
 
+type NavigationProps = {
+    children: React.ReactNode,
+    routes: { name: string, path: string, icon: React.ReactNode }[]
+}
 
-const Navigation = () => {
+const Navigation = ({ children, routes }: NavigationProps) => {
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
     const [wasDrawerOpenBeforeDesktop, setWasDrawerOpenBeforeDesktop] = useState(false)
     const containerRef = useRef<HTMLDivElement>(null)
-    const isSelected = true; // Example state to indicate if 'Home' is selected
 
     useEffect(() => {
         if (!containerRef.current) return;
@@ -42,22 +46,26 @@ const Navigation = () => {
     }, [isMobileMenuOpen, wasDrawerOpenBeforeDesktop]);
 
     return (
-        <div ref={containerRef} className="flex h-screen bg-background">
+        <main ref={containerRef} className="flex h-screen bg-background">
             {/* Desktop Sidebar - hidden on mobile */}
             <aside className="hidden md:flex w-16 bg-sidebar border-r border-sidebar-border flex-col items-center py-4 space-y-6">
-                {/* Navigation Items */}
                 <nav className="flex flex-col space-y-4">
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        className={`flex flex-col items-center space-y-1 text-sidebar-primary bg-sidebar-accent rounded-lg h-12 w-12 ${isSelected && "hover:text-sidebar-primary hover:bg-sidebar-accent hover:cursor-pointer"}`}
-                    >
-                        <Home className="h-10 w-10" fill={isSelected ? "oklch(0.6 0.15 285)" : "none"}/>
-                        <span className="text-xs font-medium">Home</span>
-                    </Button>
+                    {
+                        routes.map((route) => (
+                            <Link key={route.path} to={route.path} className="[&.active>button]:bg-sidebar-accent">
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="flex flex-col items-center space-y-1 text-sidebar-primary rounded-lg h-12 w-12 hover:text-sidebar-primary hover:bg-sidebar-accent hover:cursor-pointer"
+                                >
+                                    {route.icon}
+                                    <span className="text-xs font-medium">{route.name}</span>
+                                </Button>
+                            </Link>
+                        ))
+                    }
                 </nav>
             </aside>
-
             <Drawer direction="left" open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
                 <DrawerTrigger asChild>
                     <Button
@@ -75,23 +83,27 @@ const Navigation = () => {
                             <h2 className="text-lg font-semibold">Menu</h2>
                         </div>
                         <nav className="space-y-2">
-                            <Button
-                                variant="ghost"
-                                className="w-full justify-start text-sidebar-primary bg-sidebar-accent hover:bg-sidebar-accent/80 rounded-lg h-12"
-                            >
-                                <Home className="h-5 w-5 mr-3" />
-                                <span className="font-medium">Home</span>
-                            </Button>
+                            {
+                                routes.map((route) => (
+                                    <Link key={route.path} to={route.path} className="[&.active>button]:bg-sidebar-accent" onClick={() => setIsMobileMenuOpen(false)}>
+                                        <Button
+                                            variant="ghost"
+                                            className="w-full justify-start text-sidebar-primary bg-sidebar-accent hover:bg-sidebar-accent/80 rounded-lg h-12"
+                                        >
+                                            {route.icon}
+                                            <span className="font-medium">{route.name}</span>
+                                        </Button>
+                                    </Link>
+                                ))
+                            }
                         </nav>
                     </div>
                 </DrawerContent>
             </Drawer>
-
-            {/* Main Content Area */}
-            <main className="flex-1 flex items-center justify-center">
-                <h1 className="text-4xl font-bold text-sidebar-primary">Hello World - This is the home page</h1>
-            </main>
-        </div>
+            {
+                children
+            }
+        </main>
     );
 };
 
