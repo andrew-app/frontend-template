@@ -46,7 +46,7 @@ const Navigation = ({ children, routes }: NavigationProps) => {
     }, [isMobileMenuOpen, wasDrawerOpenBeforeDesktop]);
 
     return (
-        <main ref={containerRef} className="flex h-screen bg-background">
+        <div ref={containerRef} className="flex h-screen bg-background">
             {/* Desktop Sidebar - hidden on mobile */}
             <aside className="hidden md:flex w-16 bg-sidebar border-r border-sidebar-border flex-col items-center py-4 space-y-6">
                 <nav className="flex flex-col space-y-4">
@@ -100,10 +100,12 @@ const Navigation = ({ children, routes }: NavigationProps) => {
                     </div>
                 </DrawerContent>
             </Drawer>
-            {
-                children
-            }
-        </main>
+            <main className="flex w-screen">
+                {
+                    children
+                }
+            </main>
+        </div>
     );
 };
 
