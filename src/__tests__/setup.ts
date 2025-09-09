@@ -1,3 +1,8 @@
+import { router } from '@/router'
+
+await router.navigate({
+    to: "/"
+})
 global.ResizeObserver = vi.fn().mockImplementation(() => ({
     observe: vi.fn(),
     unobserve: vi.fn(),
